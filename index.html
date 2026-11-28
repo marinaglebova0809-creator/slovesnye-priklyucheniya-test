@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6efe4">
 <link rel="icon" type="image/svg+xml" href="images/w001.svg">
-<title>Словесные приключения — 0.8</title>
+<title>Словесные приключения — 0.8.1</title>
 <style>
 :root{color-scheme:light;--paper:#f6efe4;--card:#fffdf8;--ink:#271d39;--muted:#665a71;--purple:#4e2d77;--deep:#301c48;--gold:#ffce72;--border:#e9dfd3;--shadow:0 10px 28px #3d244213}
 *{box-sizing:border-box}
@@ -385,7 +385,7 @@ function chooseField(level){let n=Math.min(CONFIG.maxPictures,level>=11?12:6+Mat
 function enemyMove(){refill(enemyHand);let style=Math.random()<.25?Math.floor(Math.random()*3):opponent.style;let weights=[[.35,.35,.2,.08,.02],[.1,.2,.3,.25,.15],[.03,.07,.15,.3,.45]][style];let r=Math.random(),count=1;while(count<5&&(r-=weights[count-1])>0)count++;if(score[1]<score[0]-8&&Math.random()<.5)count=Math.min(5,count+1);let done=0;for(let j=0;j<count;j++){let options=free().filter(c=>enemyHand.includes(c.answer));if(!options.length)break;let ranked=options.map(c=>({c,v:points(c)+(free().filter(x=>x.row===c.row).length===1?data[c.row][1].length:0)+Math.random()*(style===2?3:style===1?8:15)})).sort((a,b)=>b.v-a.v);let c=ranked[0].c;enemyHand[enemyHand.indexOf(c.answer)]=null;award(c,1);done++;}refill(enemyHand);return done;}
 function render(){
   $('board').style.setProperty('--rows',data.length);
-  $('coins').textContent=coins;$('opponent').textContent=opponent.avatar+' '+opponent.name+' · ур. '+opponent.level;$('you').textContent=score[0];$('bot').textContent=score[1];$('round').textContent='Ход '+turn;$('board').replaceChildren();data.forEach(([pic,word],r)=>{let row=document.createElement('div');row.className=r===highlightedRow?'word highlight':'word';let p=document.createElement('div');p.className='pic';let img=document.createElement("img");img.src=pic;img.alt="Задание "+(r+1);p.append(img);let group=document.createElement('div');group.className='cells';cells.filter(c=>c.row===r).forEach(c=>{let b=document.createElement('button');b.className='cell '+(c.owner|| (c.bad?'bad':c.slot!==null?'pending':c.bonus?'bonus':''));b.textContent=c.owner?c.answer:c.slot!==null?hand[c.slot]:'';if(c.bonus){let s=document.createElement('small');s.textContent=c.bonus==='×2'?c.bonus:'+'+c.bonus;b.append(s)}b.setAttribute('aria-label','Слово '+(r+1)+', клетка '+(c.col+1));b.disabled=phase!=='player'||!!c.owner;b.onclick=()=>{if(phase!=='player'||c.owner)return;if(c.slot!==null){c.slot=null}else if(isAvailable(selected)){c.slot=selected;selected=null}render()};group.append(b)});row.append(p,group);$('board').append(row)});$('letters').replaceChildren();hand.forEach((h,i)=>{let b=document.createElement('button');let used=h!==null&&!isAvailable(i);b.className='tile'+(selected===i?' selected':'')+(used||h===null?' used':'');b.textContent=h||'';b.disabled=phase!=='player'||used||h===null;b.onclick=()=>{if(phase!=='player'||!isAvailable(i))return;selected=selected===i?null:i;render()};$('letters').append(b)});$('confirm').disabled=phase!=='player';
+  $('coins').textContent=coins;$('opponent').textContent=opponent.avatar+' '+opponent.name+' · ур. '+opponent.level+(opponent.level>progress.level?' 🔥':'');$('you').textContent=score[0];$('bot').textContent=score[1];$('round').textContent='Ход '+turn;$('board').replaceChildren();data.forEach(([pic,word],r)=>{let row=document.createElement('div');row.className=r===highlightedRow?'word highlight':'word';let p=document.createElement('div');p.className='pic';let img=document.createElement("img");img.src=pic;img.alt="Задание "+(r+1);p.append(img);let group=document.createElement('div');group.className='cells';cells.filter(c=>c.row===r).forEach(c=>{let b=document.createElement('button');b.className='cell '+(c.owner|| (c.bad?'bad':c.slot!==null?'pending':c.bonus?'bonus':''));b.textContent=c.owner?c.answer:c.slot!==null?hand[c.slot]:'';if(c.bonus){let s=document.createElement('small');s.textContent=c.bonus==='×2'?c.bonus:'+'+c.bonus;b.append(s)}b.setAttribute('aria-label','Слово '+(r+1)+', клетка '+(c.col+1));b.disabled=phase!=='player'||!!c.owner;b.onclick=()=>{if(phase!=='player'||c.owner)return;if(c.slot!==null){c.slot=null}else if(isAvailable(selected)){c.slot=selected;selected=null}render()};group.append(b)});row.append(p,group);$('board').append(row)});$('letters').replaceChildren();hand.forEach((h,i)=>{let b=document.createElement('button');let used=h!==null&&!isAvailable(i);b.className='tile'+(selected===i?' selected':'')+(used||h===null?' used':'');b.textContent=h||'';b.disabled=phase!=='player'||used||h===null;b.onclick=()=>{if(phase!=='player'||!isAvailable(i))return;selected=selected===i?null:i;render()};$('letters').append(b)});$('confirm').disabled=phase!=='player';
   $('undo').disabled=phase!=='player';
   $('turnOverlay').hidden=phase!=='ready'&&phase!=='bot';
   $('start').hidden=phase!=='ready';
@@ -581,11 +581,17 @@ function resumeDuel(){
   if(phase==='check')scheduleCheck(remaining);
   if(phase==='bot')runCountdown(remaining,100,finishBotTurn);
 }
+function chooseOpponentLevel(level){
+  const needsHigherOpponent=progress.tasks.some(task=>task.type==='higherWins'&&!taskDone(task));
+  if(!needsHigherOpponent)return Math.max(1,level+Math.floor(Math.random()*5)-2);
+  if(Math.random()<0.8)return level+1+Math.floor(Math.random()*2);
+  return Math.max(1,level-Math.floor(Math.random()*2));
+}
 function reset(){stopDuelTimers();
 turnScore=null;duelTasks={bonusLetters:0,hints:0,bigTurns:0,words:0};
 const level=progress.level;
-const higherOpponent=progress.startedDuels++%2===0;
-data=chooseField(level);opponent={name:shuffle(['Алиса','Марк','София','Лев','Вера','Илья'])[0],avatar:shuffle(['🦊','🐻','🦉','🐺'])[0],level:higherOpponent?level+1+Math.floor(Math.random()*2):Math.max(1,level+Math.floor(Math.random()*5)-2),style:Math.floor(Math.random()*3)};cells=data.flatMap(([,w],row)=>[...w].map((answer,col)=>({row,col,answer,owner:null,slot:null,bad:false,bonus:null})));initialCount=cells.length;const bonusCount=Math.min(initialCount,Math.max(5,Math.round(initialCount*.15)));
+progress.startedDuels++;
+data=chooseField(level);opponent={name:shuffle(['Алиса','Марк','София','Лев','Вера','Илья'])[0],avatar:shuffle(['🦊','🐻','🦉','🐺'])[0],level:chooseOpponentLevel(level),style:Math.floor(Math.random()*3)};cells=data.flatMap(([,w],row)=>[...w].map((answer,col)=>({row,col,answer,owner:null,slot:null,bad:false,bonus:null})));initialCount=cells.length;const bonusCount=Math.min(initialCount,Math.max(5,Math.round(initialCount*.15)));
 const bonuses=[3,5,7,'×2'];
 shuffle([...cells]).slice(0,bonusCount).forEach((cell,i)=>cell.bonus=bonuses[i%bonuses.length]);hand=Array(5).fill(null);enemyHand=Array(5).fill(null);selected=null;score=[0,0];turn=1;phase='ready';refill();refill(enemyHand);clock(60);$('status').textContent='Нажми «Начать ход», когда будешь готова.';render()}
 
