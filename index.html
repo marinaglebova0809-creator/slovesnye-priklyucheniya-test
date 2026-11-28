@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe4">
+<link rel="icon" type="image/svg+xml" href="images/w001.svg">
+<title>Словесные приключения — 0.7</title>
+<style>
+:root{color-scheme:light;--paper:#f6efe4;--card:#fffdf8;--ink:#271d39;--muted:#665a71;--purple:#4e2d77;--deep:#301c48;--gold:#ffce72;--border:#e9dfd3;--shadow:0 10px 28px #3d244213}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top,#fff8ee,var(--paper) 65%);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+main{max-width:720px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button{min-height:44px;border:0;border-radius:14px;padding:9px 13px;background:#efe7f6;color:var(--deep);font:inherit;font-weight:750;cursor:pointer}
+button:disabled{cursor:default;opacity:.52}
+button:focus-visible{outline:3px solid #9061bd;outline-offset:3px}
+.primary{background:var(--purple);color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:28px 22px 24px;background:radial-gradient(ellipse at 78% 20%,#704295,var(--deep) 75%);border-radius:30px;color:#fff9ed;box-shadow:var(--shadow)}
+.hero h1{position:relative;margin:0;line-height:1.03;letter-spacing:-.045em;font-size:clamp(1.65rem,7.3vw,3.4rem);font-weight:950}
+.hero h1 span{display:block;white-space:nowrap}
+.hero-art{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px auto 0;min-height:92px}
+.hero-art img{width:clamp(65px,18vw,98px);height:auto;border-radius:18px;background:#fff9ed;padding:4px;box-shadow:0 4px 0 #d6bde2,0 10px 18px #24123755;transform:rotate(-11deg)}
+.hero-art img:nth-child(2){transform:translateY(-6px) rotate(7deg);z-index:1}
+.hero-art img:nth-child(3){transform:rotate(14deg)}
+.profile,.scoreboard,.bar,.word,.bottom{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+.profile{border-radius:24px;padding:18px;margin:14px 0}
+.progress-heading,.stats,.game-nav,.scoreboard,.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.progress-heading{flex-wrap:wrap;align-items:baseline}
+.progress-heading strong{font-size:1.3rem}
+.stat span,.result-scores span{color:var(--muted);font-size:.85rem}
+.task-section{margin:12px 0 0}
+.task-section h2{margin:0 0 7px;font-size:1.12rem}
+.task-list{display:grid;gap:7px}
+.task-card{min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+.task-heading,.task-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.task-heading strong{font-size:.93rem}
+.task-count{font-size:.83rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--muted)}
+.task-card progress{display:block;appearance:none;width:100%;height:8px;margin:6px 0 0;border:0;border-radius:999px;background:#eae0f1;overflow:hidden}
+.task-card progress::-webkit-progress-bar{background:#eae0f1}
+.task-card progress::-webkit-progress-value{background:#74459e;border-radius:999px}
+.task-card progress::-moz-progress-bar{background:#74459e;border-radius:999px}
+.task-footer{margin-top:6px}
+.task-skip,.task-ad{flex:1;font-size:.83rem;padding:6px;white-space:nowrap}
+.task-ad,.coin-ad{background:#ffebbe;color:#52352b}
+.coin-ad{width:100%;margin-top:10px;font-size:.9rem}
+#adModal,#offlineModal{text-align:center}
+#adClock{display:grid;place-items:center;width:62px;height:62px;margin:12px auto;border-radius:20px;background:#efe7f6;color:var(--deep);font-size:1.65rem;font-weight:850;font-variant-numeric:tabular-nums}
+#offlineModal::backdrop{background:#231735c4}
+.task-done{color:#30643e;font-size:.82rem;font-weight:750}
+.task-card.is-done{border-color:#c9e0ca;background:#fbfff9}
+.task-card.is-done progress{background:#ddefdf}
+.task-card.is-done progress::-webkit-progress-bar{background:#ddefdf}
+.task-card.is-done progress::-webkit-progress-value{background:#488757}
+.task-card.is-done progress::-moz-progress-bar{background:#488757}
+.task-message{margin:0;font-weight:750;color:var(--purple)}
+.task-message:not(:empty){margin-bottom:8px}
+#resultModal .task-section{text-align:left;margin:12px 0}
+#resultModal .task-card{padding:7px 9px}
+#resultTasksTitle{margin:0 0 7px;font-size:1rem}
+#levelUp{padding:7px;border-radius:10px;background:#fff1cd;color:#62401b;font-weight:800}
+.stats{border-top:1px solid var(--border);padding-top:10px;margin-top:8px}
+.stat{flex:1}
+.stat + .stat{border-left:1px solid var(--border);padding-left:15px}
+.stat strong{display:block;font-size:1.3rem}
+.menu-actions,.modal-actions{display:grid;gap:8px}
+.play{min-height:56px;background:var(--gold);color:#342027;font-size:1.12rem;box-shadow:0 4px 0 #d49d44}
+#menuRules{margin-top:3px;background:transparent}
+.game-nav{margin-bottom:10px}
+.game-nav strong{font-size:clamp(.88rem,3.8vw,1.16rem);text-align:center}
+.game-nav button:last-child{min-width:44px}
+.scoreboard,.bar,.word,.bottom{border-radius:17px;padding:9px;margin:8px 0}
+.scoreboard>div{min-width:0;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.scoreboard b{border-radius:9px;padding:4px 8px;background:#d9f0df}
+.scoreboard>div+div b{background:#ece0f6}
+.bar{flex-wrap:wrap;font-size:.88rem}
+#clock{font-variant-numeric:tabular-nums;font-weight:850}
+#clock.urgent{color:#b22238}
+#progress{width:100%;color:var(--muted)}
+#board{display:grid;min-width:0;gap:6px}
+.word{display:flex;align-items:center;gap:8px;margin:0;min-width:0}
+.word.highlight{outline:3px solid #8f57b8;outline-offset:-2px}
+.pic{width:76px;flex:none;background:#f1eaf7;border-radius:12px;padding:6px}
+.pic img{display:block;width:100%}
+.cells,.letters,.actions{display:flex;flex-wrap:wrap;gap:5px}
+.cells{min-width:0}
+.cell,.tile{position:relative;width:44px;height:46px;padding:0;border:2px solid #e4daef;border-radius:10px;background:#f8f3fc;font-size:1.35rem;line-height:1}
+.cell small{position:absolute;bottom:1px;right:2px;color:#78500d;font-size:9px}
+.cell.bonus{background:#fff0c8}
+.cell.pending{background:#e8dbfd;border-color:#9864bf}
+.cell.mine{background:#c8efd6;border-color:#68ae80}
+.cell.bot{background:#e8dafa;border-color:#ad8bd0}
+.cell.bad{background:#ffb9b9;border-color:#e34b4b}
+.cell.mine,.cell.bot,.cell.bad{opacity:1}
+.tile.selected{background:var(--purple);color:white}
+.tile.used{visibility:hidden}
+.bottom{position:sticky;bottom:env(safe-area-inset-bottom);z-index:1;margin-bottom:0;text-align:center}
+#status{min-height:1.4em;margin:0 0 6px;font-weight:700}
+.letters,.actions{justify-content:center}
+.actions{margin-top:7px}
+.actions button,.hint-actions button{font-size:.88rem}
+.hint-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.storage{margin:0;color:#8b2940;font-size:.85rem}
+.storage:not(:empty){margin-top:10px}
+dialog{width:min(440px,calc(100% - 26px));max-height:min(calc(100% - 26px),calc(100dvh - max(26px,env(safe-area-inset-top) + env(safe-area-inset-bottom))));overflow:auto;padding:20px;border:1px solid var(--border);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:0 24px 70px #24123756}
+dialog::backdrop{background:#23173591}
+dialog h2{margin:0 0 8px;font-size:1.45rem}
+dialog p{margin:0 0 12px}
+dialog ul{padding-left:20px;margin:0 0 16px}
+dialog li+li{margin-top:8px}
+#resultModal{text-align:center;border-top:7px solid #a395b2}
+#resultModal[data-outcome="win"]{border-top-color:#edae4e;background:linear-gradient(#fff1cd,var(--card) 46%)}
+#resultModal[data-outcome="loss"]{border-top-color:#9c82bd;background:linear-gradient(#f0e8fa,var(--card) 46%)}
+#resultModal[open]{animation:arrive .2s ease-out}
+.result-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.result-scores div{border-radius:14px;background:#f1ebf7;padding:9px}
+.result-scores div:first-child{background:#e9f4e9}
+.result-scores b{display:block;font-size:1.6rem}
+@keyframes arrive{from{opacity:0;transform:translateY(7px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){#resultModal[open]{animation:none}}
+@media(max-width:420px){
+  .pic{width:55px}
+  .cell,.tile{width:36px;height:44px;font-size:1.18rem}
+  .cells,.letters,.actions{gap:4px}
+  .actions button{padding:8px}
+  .hint-actions button{font-size:.79rem;padding:6px 3px}
+}
+@media(min-width:540px){#menuScreen{max-width:520px;margin:auto}.hero{padding:36px}.hero-art{margin-top:24px}.profile{padding:22px}}
+</style>
+</head>
+<body>
+<main>
+  <section id="menuScreen" aria-labelledby="menuTitle">
+    <div class="hero">
+      <h1 id="menuTitle" tabindex="-1"><span>СЛОВЕСНЫЕ</span> <span>ПРИКЛЮЧЕНИЯ</span></h1>
+      <div class="hero-art" aria-hidden="true">
+        <img src="images/w001.svg" width="98" height="98" alt="">
+        <img src="images/w015.svg" width="98" height="98" alt="">
+        <img src="images/w063.svg" width="98" height="98" alt="">
+      </div>
+    </div>
+    <div class="profile">
+      <div class="progress-heading"><strong id="menuLevel"></strong></div>
+      <div class="stats">
+        <div class="stat"><span>Всего побед</span><strong id="menuWins"></strong></div>
+        <div class="stat"><span>Монеты</span><strong id="menuCoins"></strong></div>
+      </div>
+      <button id="coinAd" class="coin-ad">+15🪙 за рекламу</button>
+    </div>
+    <div class="menu-actions">
+      <button id="play" class="play">Играть</button>
+      <button id="menuRules">Правила игры</button>
+    </div>
+    <section class="task-section" aria-labelledby="menuTasksTitle">
+      <h2 id="menuTasksTitle" tabindex="-1">Задания уровня</h2>
+      <p id="menuTaskMessage" class="task-message" role="status"></p>
+      <div id="menuTasks" class="task-list"></div>
+    </section>
+  </section>
+
+  <section id="gameScreen" aria-label="Словесная дуэль" hidden>
+    <div class="game-nav">
+      <button id="gameMenu">‹ Меню</button>
+      <strong>Словесная дуэль</strong>
+      <button id="gameRules" aria-label="Правила игры">?</button>
+    </div>
+    <header class="scoreboard">
+      <div><span>Ты</span> <b id="you">0</b></div>
+      <div><span id="opponent"></span> <b id="bot">0</b></div>
+    </header>
+    <div class="bar">
+      <span>Монеты <b id="coins">0</b></span>
+      <span id="round">Ход 1</span>
+      <span id="clock">⏱ 01:00</span>
+      <button id="reset">Заново</button>
+      <span id="progress"></span>
+    </div>
+    <div id="board"></div>
+    <div class="bottom">
+      <div id="status" aria-live="polite"></div>
+      <div class="letters" id="letters"></div>
+      <div class="actions">
+        <button id="undo">Убрать буквы</button>
+        <button class="primary" id="confirm">✓ Подтвердить</button>
+        <button class="primary" id="start">Начать ход</button>
+      </div>
+      <div class="hint-actions">
+        <button id="placeHint">Поставь (10🪙)</button>
+        <button id="showHint">Покажи (5🪙)</button>
+        <button id="replaceHint">Замени (5🪙)</button>
+      </div>
+    </div>
+  </section>
+  <p id="storage" class="storage" role="status"></p>
+</main>
+
+<dialog id="rulesModal" aria-labelledby="rulesTitle">
+  <h2 id="rulesTitle">Правила игры</h2>
+  <ul>
+    <li>Угадывай слова по картинкам. Выбери букву из руки и нажми на клетку. Повторное нажатие возвращает букву в руку.</li>
+    <li>У тебя 60 секунд на ход. Нажми «Подтвердить» для проверки. Когда время истечёт, буквы проверятся автоматически. Затем ходит виртуальный соперник.</li>
+    <li>Верная буква приносит 1 очко. Клетки +3, +5 и +7 добавляют бонус, а ×2 удваивает очко за букву. За завершение слова начисляются очки по его длине. Когда поле заполнено, выигрывает участник с большим счётом.</li>
+    <li>Пять верных букв при подтверждении хода приносят 5 монет. Во время своего хода можно применить подсказку.</li>
+    <li><b>Поставь · 10 🪙</b> ставит выбранную букву или первую доступную на правильное место. Эта буква приносит очки, но не входит в пятёрку для награды.<br><b>Покажи · 5 🪙</b> подсвечивает слово для выбранной буквы.<br><b>Замени · 5 🪙</b> убирает неподтверждённые буквы с поля и обновляет руку.</li>
+    <li>Выполни три задания уровня, чтобы получить новый уровень и 15 монет. Учитываются только завершённые дуэли. Любое открытое задание можно пропустить за 10 монет или за просмотр рекламы.</li>
+  </ul>
+  <button id="closeRules" class="primary" autofocus>Понятно</button>
+</dialog>
+<dialog id="exitModal" aria-labelledby="exitTitle" aria-describedby="exitText">
+  <h2 id="exitTitle">Выйти в главное меню?</h2>
+  <p id="exitText">Текущая партия будет прервана.</p>
+  <div class="modal-actions">
+    <button id="keepPlaying" class="primary" autofocus>Продолжить игру</button>
+    <button id="leaveGame">Выйти</button>
+  </div>
+</dialog>
+<dialog id="resultModal" aria-labelledby="resultTitle">
+  <h2 id="resultTitle"></h2>
+  <div class="result-scores">
+    <div><span>Твой счёт</span><b id="resultYou"></b></div>
+    <div><span>Счёт соперника</span><b id="resultOpponent"></b></div>
+  </div>
+  <p id="levelUp" hidden></p>
+  <section class="task-section" aria-labelledby="resultTasksTitle">
+    <h3 id="resultTasksTitle"></h3>
+    <div id="resultTasks" class="task-list"></div>
+  </section>
+  <div class="modal-actions">
+    <button id="playAgain" class="primary" autofocus>Играть ещё</button>
+    <button id="resultMenu">В главное меню</button>
+  </div>
+</dialog>
+<dialog id="adModal" aria-labelledby="adTitle" aria-describedby="adText">
+  <h2 id="adTitle">Рекламная пауза (Тест SDK)</h2>
+  <p id="adText"></p>
+  <output id="adClock" aria-label="Осталось секунд">3</output>
+  <div class="modal-actions">
+    <button id="adClose" class="primary" hidden>Закрыть</button>
+    <button id="adCancel">Отмена</button>
+  </div>
+</dialog>
+<dialog id="offlineModal" aria-labelledby="offlineTitle" aria-describedby="offlineText">
+  <h2 id="offlineTitle">Нет подключения к интернету</h2>
+  <p id="offlineText">Для игры нужна сеть. Подключись к интернету, чтобы продолжить.</p>
+  <button id="checkConnection" class="primary" autofocus>Проверить снова</button>
+</dialog>
+<script src="bank.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CONFIG={reward:5,maxPictures:12};
+const TASK_REWARD=15;
+const AD_COIN_REWARD=15;
+const TASK_SKIP_COST=10;
+const TASK_TYPES=[
+  {type:'wins',label:'Победы в дуэлях',min:1,max:3,step:10},
+  {type:'letters',label:'Правильные буквы',min:10,max:35,step:2},
+  {type:'words',label:'Завершённые слова',min:2,max:6,step:6},
+  {type:'points',label:'Заработанные очки',min:25,max:90,step:1}
+];
+const HINT_COST={placeHint:10,showHint:5,replaceHint:5};
+const KEY='slovesnye-v07';
+const SAVE_KEYS=[KEY,'slovesnye-v06','slovesnye-v05','slovesnye-v04','slovesnye-v03'];
+let data,cells,hand,enemyHand,selected,phase='menu',score,turn,deadline,timer,job,epoch=0,opponent,initialCount;
+let highlightedRow=null,highlightTimer,highlightDeadline;
+let paused=null;
+let restartOnLeave=false;
+let duelTasks,resultView;
+const counter=value=>Number.isSafeInteger(value)&&value>=0;
+
+function generateTasks(level){
+  const omitted=(level-1+3)%TASK_TYPES.length;
+  return TASK_TYPES.filter((_,index)=>index!==omitted).map(({type,min,max,step})=>({
+    type,target:Math.min(max,min+Math.floor((level-1)/step)),count:0,skipped:false
+  }));
+}
+function restoreTasks(saved,level){
+  const tasks=generateTasks(level);
+  if(!Array.isArray(saved))return tasks;
+  for(const task of tasks){
+    const matches=saved.filter(entry=>entry?.type===task.type&&entry.target===task.target);
+    if(matches.length!==1)continue;
+    const entry=matches[0];
+    if(counter(entry.count))task.count=Math.min(entry.count,task.target);
+    task.skipped=entry.skipped===true;
+  }
+  return tasks.every(taskDone)?generateTasks(level):tasks;
+}
+function taskDone(task){return task.skipped||task.count>=task.target;}
+function advanceLevel(){
+  if(!progress.tasks.every(taskDone))return false;
+  progress.level++;
+  coins+=TASK_REWARD;
+  progress.tasks=generateTasks(progress.level);
+  return true;
+}
+
+function loadProgress(){
+  const defaults={level:1,wins:0,coins:0,recent:[],tasks:generateTasks(1),completedDuels:0};
+  let hasSave=false;
+  try{
+    for(const key of SAVE_KEYS){
+      const raw=localStorage.getItem(key);
+      if(raw===null)continue;
+      hasSave=true;
+      let saved;
+      try{saved=JSON.parse(raw);}catch{continue;}
+      if(!saved||typeof saved!=='object'||Array.isArray(saved))continue;
+      const fields=['wins','coins'];
+      const hasLevel=counter(saved.level)&&saved.level>0;
+      if(!hasLevel&&!fields.some(field=>counter(saved[field]))&&!Array.isArray(saved.recent))continue;
+      const restored={...saved,...defaults};
+      if(hasLevel)restored.level=saved.level;
+      for(const field of fields)if(counter(saved[field]))restored[field]=saved[field];
+      delete restored.stageWins;
+      restored.tasks=restoreTasks(key===KEY||key==='slovesnye-v06'?saved.tasks:null,restored.level);
+      if(key===KEY&&counter(saved.completedDuels))restored.completedDuels=saved.completedDuels;
+      if(Array.isArray(saved.recent)){
+        restored.recent=saved.recent.filter(Array.isArray).slice(-100)
+          .map(row=>row.filter(id=>typeof id==='string'));
+      }
+      return restored;
+    }
+  }catch{
+    $('storage').textContent='Сохранение недоступно в этом браузере';
+    return defaults;
+  }
+  if(!hasSave)defaults.coins=15;
+  return defaults;
+}
+
+const progress=loadProgress();
+let coins=progress.coins,recent=progress.recent;
+function save(){
+  progress.coins=coins;
+  progress.recent=recent;
+  try{localStorage.setItem(KEY,JSON.stringify(progress));}
+  catch{$('storage').textContent='Сохранение недоступно в этом браузере';}
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const free=()=>cells.filter(c=>!c.owner);const points=c=>c.bonus==='×2'?2:1+(Number(c.bonus)||0);
+function refill(target=hand){let available=free().map(c=>c.answer);for(let i=0;i<5;i++){let k=available.indexOf(target[i]);if(k>=0)available.splice(k,1);else target[i]=null}let progress=1-free().length/initialCount;for(let i=0;i<5;i++)if(target[i]===null&&available.length){let choices=shuffle([...new Set(available)]);if(progress<.35){let distinct=choices.filter(x=>!target.includes(x));if(distinct.length)choices=distinct;let consonants=choices.filter(x=>!/[АЕЁИОУЫЭЮЯ]/.test(x));if(consonants.length&&Math.random()<.8)choices=consonants;let hard=choices.filter(x=>/[ЖЗЙФХЦЧШЩЪЬ]/.test(x));if(hard.length&&Math.random()<.5)choices=hard;}else if(progress>.65)choices=shuffle([...available]);let letter=choices[0];target[i]=letter;available.splice(available.indexOf(letter),1)}}
+function award(c,who){
+  if(c.owner)return;
+  c.owner=who===0?'mine':'bot';
+  score[who]+=points(c);
+  const row=cells.filter(x=>x.row===c.row);
+  const completed=row.every(x=>x.owner);
+  if(completed)score[who]+=row.length;
+  if(who===0){
+    duelTasks.letters++;
+    if(completed)duelTasks.words++;
+  }
+}
+function chooseField(level){let n=Math.min(CONFIG.maxPictures,6+Math.floor((level-1)/10),BANK.length);let picked=[];let age=new Map();recent.forEach((ids,i)=>ids.forEach(id=>age.set(id,i)));let hard=Math.min(.65,.15+(level-1)*.008);while(picked.length<n){let pool=BANK.filter(x=>!picked.includes(x));let fresh=pool.filter(x=>!age.has(x.id));if(fresh.length)pool=fresh;else{let oldest=Math.min(...pool.map(x=>age.get(x.id)));pool=pool.filter(x=>age.get(x.id)===oldest);}let weights=pool.map(x=>x.difficulty===3?hard:x.difficulty===2?.3:1-hard);let r=Math.random()*weights.reduce((a,b)=>a+b,0);let i=0;while(i<pool.length-1&&(r-=weights[i])>0)i++;picked.push(pool[i]);}recent=[...recent,picked.map(x=>x.id)].slice(-100);save();return picked.map(x=>[x.image,x.word]);}
+function enemyMove(){refill(enemyHand);let style=Math.random()<.25?Math.floor(Math.random()*3):opponent.style;let weights=[[.35,.35,.2,.08,.02],[.1,.2,.3,.25,.15],[.03,.07,.15,.3,.45]][style];let r=Math.random(),count=1;while(count<5&&(r-=weights[count-1])>0)count++;if(score[1]<score[0]-8&&Math.random()<.5)count=Math.min(5,count+1);let done=0;for(let j=0;j<count;j++){let options=free().filter(c=>enemyHand.includes(c.answer));if(!options.length)break;let ranked=options.map(c=>({c,v:points(c)+(free().filter(x=>x.row===c.row).length===1?data[c.row][1].length:0)+Math.random()*(style===2?3:style===1?8:15)})).sort((a,b)=>b.v-a.v);let c=ranked[0].c;enemyHand[enemyHand.indexOf(c.answer)]=null;award(c,1);done++;}refill(enemyHand);return done;}
+function render(){$('progress').textContent='Уровень '+progress.level+' · Побед '+progress.wins+' · Задания '+progress.tasks.filter(taskDone).length+' / 3'; $('coins').textContent=coins;$('opponent').textContent=opponent.avatar+' '+opponent.name+' · ур. '+opponent.level;$('you').textContent=score[0];$('bot').textContent=score[1];$('round').textContent='Ход '+turn;$('board').replaceChildren();data.forEach(([pic,word],r)=>{let row=document.createElement('div');row.className=r===highlightedRow?'word highlight':'word';let p=document.createElement('div');p.className='pic';let img=document.createElement("img");img.src=pic;img.alt="Задание "+(r+1);p.append(img);let group=document.createElement('div');group.className='cells';cells.filter(c=>c.row===r).forEach(c=>{let b=document.createElement('button');b.className='cell '+(c.owner|| (c.bad?'bad':c.slot!==null?'pending':c.bonus?'bonus':''));b.textContent=c.owner?c.answer:c.slot!==null?hand[c.slot]:'';if(c.bonus){let s=document.createElement('small');s.textContent=c.bonus==='×2'?c.bonus:'+'+c.bonus;b.append(s)}b.setAttribute('aria-label','Слово '+(r+1)+', клетка '+(c.col+1));b.disabled=phase!=='player'||!!c.owner;b.onclick=()=>{if(phase!=='player'||c.owner)return;if(c.slot!==null){c.slot=null}else if(isAvailable(selected)){c.slot=selected;selected=null}render()};group.append(b)});row.append(p,group);$('board').append(row)});$('letters').replaceChildren();hand.forEach((h,i)=>{let b=document.createElement('button');let used=h!==null&&!isAvailable(i);b.className='tile'+(selected===i?' selected':'')+(used||h===null?' used':'');b.textContent=h||'';b.disabled=phase!=='player'||used||h===null;b.onclick=()=>{if(phase!=='player'||!isAvailable(i))return;selected=selected===i?null:i;render()};$('letters').append(b)});$('confirm').hidden=phase!=='player';$('undo').hidden=phase!=='player';$('start').hidden=phase!=='ready';
+  for(const id of Object.keys(HINT_COST))$(id).disabled=!canUseHint(id);
+}
+function isAvailable(slot){
+  return slot!==null&&hand[slot]!=null&&!cells.some(c=>c.slot===slot);
+}
+function canUseHint(id){
+  return phase==='player'&&coins>=HINT_COST[id]&&(id!=='showHint'||isAvailable(selected));
+}
+function clearHighlight(){
+  clearTimeout(highlightTimer);
+  highlightedRow=null;
+}
+function scheduleHighlight(delay){
+  highlightDeadline=Date.now()+delay;
+  highlightTimer=setTimeout(()=>{
+    clearHighlight();
+    render();
+  },delay);
+}
+function hintTargets(slot){
+  return free().filter(c=>c.slot===null&&c.answer===hand[slot]);
+}
+function spend(id){
+  coins-=HINT_COST[id];
+  save();
+}
+function placeHint(){
+  if(!canUseHint('placeHint'))return;
+  const slot=isAvailable(selected)?selected:hand.findIndex((_,i)=>isAvailable(i));
+  if(slot<0)return;
+  const [cell]=hintTargets(slot);
+  if(!cell)return;
+  spend('placeHint');
+  award(cell,0);
+  hand[slot]=null;
+  selected=null;
+  if(!free().length){finish();return}
+  refill();
+  render();
+}
+function showHint(){
+  if(!canUseHint('showHint'))return;
+  const targets=hintTargets(selected);
+  if(!targets.length)return;
+  spend('showHint');
+  clearHighlight();
+  highlightedRow=targets[Math.floor(Math.random()*targets.length)].row;
+  scheduleHighlight(2500);
+  render();
+}
+function replaceHint(){
+  if(!canUseHint('replaceHint')||!free().length)return;
+  for(const cell of cells)cell.slot=null;
+  selected=null;
+  hand.fill(null);
+  refill();
+  spend('replaceHint');
+  render();
+}
+function clock(n){
+  $('clock').textContent='⏱ '+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  $('clock').classList.toggle('urgent',n<=10);
+}
+function runCountdown(delay,interval,onElapsed){
+  const match=epoch;
+  deadline=Date.now()+delay;
+  clock(Math.ceil(delay/1000));
+  timer=setInterval(()=>{
+    if(match!==epoch||paused)return;
+    const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    clock(n);
+    if(n)return;
+    clearInterval(timer);
+    onElapsed();
+  },interval);
+}
+function start(){
+  if(phase!=='ready'||paused)return;
+  phase='player';
+  $('status').textContent='Твой ход! Расставь буквы.';
+  render();
+  runCountdown(60000,150,confirm);
+}
+function stopDuelTimers(){
+  epoch++;
+  clearInterval(timer);
+  clearTimeout(job);
+  clearHighlight();
+  paused=null;
+}
+function finish(){
+  if(phase==='menu'||phase==='done')return;
+  const previousLevel=progress.level;
+  stopDuelTimers();
+  phase='done';
+  progress.completedDuels++;
+  const wins=Number(score[0]>score[1]);
+  progress.wins+=wins;
+  const earned={wins,letters:duelTasks.letters,words:duelTasks.words,points:score[0]};
+  duelTasks=null;
+  for(const task of progress.tasks){
+    if(!taskDone(task))task.count=Math.min(task.target,task.count+earned[task.type]);
+  }
+  const completedTasks=progress.tasks.map(task=>({...task}));
+  const leveledUp=advanceLevel();
+  save();
+  $('status').textContent='';
+  render();
+  showResult(previousLevel,completedTasks,leveledUp);
+}
+function confirm(){
+  if(phase!=='player'||paused)return;
+  clearInterval(timer);
+  clearHighlight();
+  phase='check';
+  selected=null;
+  let good=0,bad=0;
+  for(const c of cells){
+    if(c.slot===null)continue;
+    if(hand[c.slot]===c.answer){
+      award(c,0);
+      hand[c.slot]=null;
+      c.slot=null;
+      good++;
+    }else{
+      c.bad=true;
+      bad++;
+    }
+  }
+  if(good===5){coins+=CONFIG.reward;save();}
+  $('status').textContent='Верно: '+good+' · Ошибок: '+bad+(good===5?' · +'+CONFIG.reward+' монет':'');
+  render();
+  scheduleCheck(bad?1200:650);
+}
+function scheduleCheck(delay){
+  const match=epoch;
+  deadline=Date.now()+delay;
+  job=setTimeout(()=>{
+    if(match!==epoch||paused)return;
+    for(const c of cells){c.slot=null;c.bad=false;}
+    if(!free().length){finish();return;}
+    refill();
+    phase='bot';
+    $('status').textContent='Ход соперника';
+    render();
+    const wait=3+Math.floor(Math.random()*4);
+    runCountdown(wait*1000,100,finishBotTurn);
+  },delay);
+}
+function finishBotTurn(){
+  const count=enemyMove();
+  refill();
+  if(!free().length){finish();return;}
+  turn++;
+  phase='ready';
+  clock(60);
+  $('status').textContent='Соперник поставил букв: '+count+'. Твой ход — нажми «Начать ход».';
+  render();
+}
+function pauseDuel(){
+  if(phase==='menu'||phase==='done'||paused)return;
+  const now=Date.now();
+  paused={
+    remaining:phase==='ready'?0:Math.max(0,deadline-now),
+    highlight:highlightedRow===null?null:Math.max(0,highlightDeadline-now)
+  };
+  clearInterval(timer);
+  clearTimeout(job);
+  clearTimeout(highlightTimer);
+}
+function resumeDuel(){
+  if(!paused||!navigator.onLine||AdManager.busy||
+     $('rulesModal').open||$('exitModal').open||$('offlineModal').open)return;
+  const {remaining,highlight}=paused;
+  paused=null;
+  if(highlight!==null)scheduleHighlight(highlight);
+  if(phase==='player')runCountdown(remaining,150,confirm);
+  if(phase==='check')scheduleCheck(remaining);
+  if(phase==='bot')runCountdown(remaining,100,finishBotTurn);
+}
+function reset(){stopDuelTimers();duelTasks={letters:0,words:0};let level=progress.level;data=chooseField(level);opponent={name:shuffle(['Алиса','Марк','София','Лев','Вера','Илья'])[0],avatar:shuffle(['🦊','🐻','🦉','🐺'])[0],level:Math.max(1,level+Math.floor(Math.random()*5)-2),style:Math.floor(Math.random()*3)};cells=data.flatMap(([,w],row)=>[...w].map((answer,col)=>({row,col,answer,owner:null,slot:null,bad:false,bonus:null})));initialCount=cells.length;const bonusCount=Math.min(initialCount,Math.max(5,Math.round(initialCount*.15)));
+const bonuses=[3,5,7,'×2'];
+shuffle([...cells]).slice(0,bonusCount).forEach((cell,i)=>cell.bonus=bonuses[i%bonuses.length]);hand=Array(5).fill(null);enemyHand=Array(5).fill(null);selected=null;score=[0,0];turn=1;phase='ready';refill();refill(enemyHand);clock(60);$('status').textContent='Нажми «Начать ход», когда будешь готова.';render()}
+
+function renderTasks(container,tasks,allowSkip){
+  container.replaceChildren();
+  for(const task of tasks){
+    const label=TASK_TYPES.find(type=>type.type===task.type).label;
+    const card=document.createElement('div');
+    const done=taskDone(task);
+    card.className=done?'task-card is-done':'task-card';
+    const heading=document.createElement('div');
+    heading.className='task-heading';
+    const title=document.createElement('strong');
+    title.textContent=label;
+    const count=document.createElement('span');
+    count.className='task-count';
+    count.textContent=task.count+' / '+task.target;
+    heading.append(title,count);
+    const bar=document.createElement('progress');
+    bar.max=task.target;
+    bar.value=task.count;
+    bar.setAttribute('aria-label',label);
+    card.append(heading,bar);
+    if(done||allowSkip){
+      const footer=document.createElement('div');
+      footer.className='task-footer';
+      if(done){
+        const mark=document.createElement('span');
+        mark.className='task-done';
+        mark.textContent=task.skipped?'✓ Пропущено':'✓ Выполнено';
+        footer.append(mark);
+      }else{
+        const button=document.createElement('button');
+        button.className='task-skip';
+        button.textContent='Пропустить · '+TASK_SKIP_COST+' 🪙';
+        button.setAttribute('aria-label','Пропустить за '+TASK_SKIP_COST+' монет. '+label);
+        button.disabled=coins<TASK_SKIP_COST;
+        button.onclick=event=>{if(!(event?.detail>1))skipTask(task);};
+        const adButton=document.createElement('button');
+        adButton.className='task-ad';
+        adButton.textContent='За рекламу';
+        adButton.setAttribute('aria-label','Пропустить за рекламу. '+label);
+        adButton.onclick=()=>requestTaskAd(task);
+        footer.append(button,adButton);
+      }
+      card.append(footer);
+    }
+    container.append(card);
+  }
+}
+function canSkip(task){
+  const location=phase==='menu'||(phase==='done'&&$('resultModal').open&&resultView.tasks===progress.tasks);
+  return location&&navigator.onLine&&progress.tasks.includes(task)&&!taskDone(task);
+}
+function skipTask(task,cost=TASK_SKIP_COST){
+  if(AdManager.busy||!canSkip(task)||coins<cost)return;
+  task.skipped=true;
+  coins-=cost;
+  const leveledUp=advanceLevel();
+  save();
+  updateMenu();
+  if(phase==='done'){
+    resultView.leveledUp ||= leveledUp;
+    updateResultTasks();
+    $('playAgain').focus({preventScroll:true});
+  }else{
+    $('menuTaskMessage').textContent=leveledUp?'Новый уровень — '+progress.level+' · +'+TASK_REWARD+' 🪙':'';
+    $('menuTasksTitle').focus({preventScroll:true});
+  }
+}
+function requestTaskAd(task){
+  if(!canSkip(task))return;
+  AdManager.showRewarded(()=>skipTask(task,0),()=>{});
+}
+function requestCoinAd(){
+  if(phase!=='menu')return;
+  AdManager.showRewarded(()=>{
+    coins+=AD_COIN_REWARD;
+    save();
+    updateMenu();
+  },()=>{});
+}
+function updateMenu(){
+  $('menuLevel').textContent='Уровень '+progress.level;
+  $('menuWins').textContent=progress.wins;
+  $('menuCoins').textContent=coins;
+  renderTasks($('menuTasks'),progress.tasks,true);
+}
+function goToMenu(){
+  stopDuelTimers();
+  phase='menu';
+  duelTasks=null;
+  $('gameScreen').hidden=true;
+  updateMenu();
+  $('menuScreen').hidden=false;
+  window.scrollTo(0,0);
+  $('play').focus({preventScroll:true});
+}
+function beginDuel(){
+  if((phase!=='menu'&&phase!=='done')||!navigator.onLine||AdManager.busy)return;
+  $('menuTaskMessage').textContent='';
+  $('menuScreen').hidden=true;
+  $('gameScreen').hidden=false;
+  reset();
+  window.scrollTo(0,0);
+  $('start').focus({preventScroll:true});
+}
+function openRules(){
+  const dialog=$('rulesModal');
+  if(dialog.open)return;
+  pauseDuel();
+  dialog.showModal();
+}
+function closeRules(){
+  $('rulesModal').close();
+  resumeDuel();
+}
+function promptExit(restart){
+  if(phase==='menu'||phase==='done'||$('exitModal').open)return;
+  restartOnLeave=restart;
+  $('exitTitle').textContent=restart?'Начать новую партию?':'Выйти в главное меню?';
+  $('leaveGame').textContent=restart?'Заново':'Выйти';
+  pauseDuel();
+  $('exitModal').showModal();
+}
+function cancelExit(){
+  $('exitModal').close();
+  resumeDuel();
+}
+function leave(){
+  if(!$('exitModal').open)return;
+  $('exitModal').close();
+  if(restartOnLeave){reset();window.scrollTo(0,0);$('start').focus({preventScroll:true});}
+  else goToMenu();
+}
+function showResult(previousLevel,tasks,leveledUp){
+  const outcome=score[0]>score[1]?'win':score[0]<score[1]?'loss':'draw';
+  $('resultModal').dataset.outcome=outcome;
+  $('resultTitle').textContent={win:'Победа!',loss:'Поражение',draw:'Ничья'}[outcome];
+  $('resultYou').textContent=score[0];
+  $('resultOpponent').textContent=score[1];
+  resultView={level:previousLevel,tasks:leveledUp?tasks:progress.tasks,leveledUp};
+  updateResultTasks();
+  $('resultModal').showModal();
+}
+function updateResultTasks(){
+  const {level,tasks,leveledUp}=resultView;
+  $('levelUp').hidden=!leveledUp;
+  $('levelUp').textContent=leveledUp?'Новый уровень — '+progress.level+' · +'+TASK_REWARD+' 🪙':'';
+  $('resultTasksTitle').textContent='Задания уровня '+level;
+  $('coins').textContent=coins;
+  renderTasks($('resultTasks'),tasks,tasks===progress.tasks);
+}
+function leaveResult(playAgain){
+  if(!$('resultModal').open||!navigator.onLine||AdManager.busy)return;
+  const next=()=>{
+    $('resultModal').close();
+    if(playAgain)beginDuel();
+    else goToMenu();
+  };
+  if(progress.completedDuels>0&&progress.completedDuels%2===0)AdManager.showInterstitial(next);
+  else next();
+}
+
+const AdManager=(()=>{
+  let adapter=null,active=null,interval;
+  function refreshTest(){
+    const seconds=Math.max(0,Math.ceil((active.deadline-Date.now())/1000));
+    $('adClock').textContent=seconds;
+    $('adClose').hidden=seconds!==0;
+    $('adClock').hidden=seconds===0;
+    if(seconds===0){
+      clearInterval(interval);
+      $('adClose').focus();
+    }
+  }
+  function resumeTest(){
+    active.deadline=Date.now()+active.remaining;
+    refreshTest();
+    if(active.remaining>0)interval=setInterval(refreshTest,100);
+  }
+  function startTest(){
+    active.remaining=3000;
+    $('adText').textContent=active.rewarded?'Досмотри до конца, чтобы получить награду.':'Закрой окно после окончания отсчёта.';
+    $('adCancel').hidden=!active.rewarded;
+    resumeTest();
+    $('adModal').showModal();
+  }
+  function deliver(){
+    if(!active?.settled||!navigator.onLine||$('offlineModal').open)return;
+    const callback=active.settled==='complete'?active.complete:active.cancel;
+    active=null;
+    $('adModal').close();
+    resumeDuel();
+    callback?.();
+  }
+  function settle(ad,outcome){
+    if(active!==ad||ad.settled)return;
+    ad.settled=outcome;
+    clearInterval(interval);
+    deliver();
+  }
+  function show(kind,complete,cancel){
+    if(active||!navigator.onLine||$('offlineModal').open)return false;
+    pauseDuel();
+    const ad={rewarded:kind==='rewarded',complete,cancel,test:!adapter};
+    active=ad;
+    if(ad.test)startTest();
+    else{
+      // Platform adapters report verified completion or cancel on close/error.
+      try{adapter.show(kind,()=>settle(ad,'complete'),()=>settle(ad,'cancel'));}
+      catch{settle(ad,'cancel');}
+    }
+    return true;
+  }
+  return {
+    get busy(){return active!==null;},
+    setAdapter(platformAdapter){if(!active)adapter=platformAdapter;},
+    showInterstitial(onComplete){return show('interstitial',onComplete,onComplete);},
+    showRewarded(onReward,onCancel){return show('rewarded',onReward,onCancel);},
+    closeTest(){
+      if(active?.test&&!$('adClose').hidden&&navigator.onLine)settle(active,'complete');
+    },
+    cancelTest(){
+      if(active?.test&&active.rewarded&&navigator.onLine)settle(active,'cancel');
+    },
+    networkChanged(){
+      if(!active)return;
+      if(!navigator.onLine){
+        if(active.test&&!active.settled&&active.deadline!==null){
+          active.remaining=Math.max(0,active.deadline-Date.now());
+          active.deadline=null;
+          clearInterval(interval);
+        }
+      }else if(active.settled)deliver();
+      else if(active.test&&active.deadline===null)resumeTest();
+    }
+  };
+})();
+
+function syncConnection(){
+  const modal=$('offlineModal');
+  if(!navigator.onLine){
+    pauseDuel();
+    AdManager.networkChanged();
+    if(!modal.open)modal.showModal();
+    return;
+  }
+  modal.close();
+  AdManager.networkChanged();
+  resumeDuel();
+}
+
+function handleEscape(id, close){
+  $(id).addEventListener('cancel',event=>{
+    event.preventDefault();
+    close();
+  });
+}
+$('coinAd').onclick=requestCoinAd;
+$('adClose').onclick=()=>AdManager.closeTest();
+$('adCancel').onclick=()=>AdManager.cancelTest();
+$('checkConnection').onclick=syncConnection;
+window.addEventListener('online',syncConnection);
+window.addEventListener('offline',syncConnection);
+handleEscape('adModal',()=>AdManager.cancelTest());
+handleEscape('offlineModal',()=>{});
+$('play').onclick=beginDuel;
+$('menuRules').onclick=openRules;
+$('gameRules').onclick=openRules;
+$('closeRules').onclick=closeRules;
+$('gameMenu').onclick=()=>promptExit(false);
+$('reset').onclick=()=>promptExit(true);
+$('keepPlaying').onclick=cancelExit;
+$('leaveGame').onclick=leave;
+$('playAgain').onclick=()=>leaveResult(true);
+$('resultMenu').onclick=()=>leaveResult(false);
+handleEscape('rulesModal',closeRules);
+handleEscape('exitModal',cancelExit);
+handleEscape('resultModal',()=>leaveResult(false));
+$('placeHint').onclick=placeHint;
+$('showHint').onclick=showHint;
+$('replaceHint').onclick=replaceHint;
+$('start').onclick=start;
+$('confirm').onclick=confirm;
+$('undo').onclick=()=>{
+  if(phase==='player'){
+    cells.forEach(c=>c.slot=null);
+    selected=null;
+    render();
+  }
+};
+updateMenu();
+save();
+syncConnection();
+</script>
+</body>
+</html>
